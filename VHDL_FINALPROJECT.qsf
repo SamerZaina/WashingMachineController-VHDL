@@ -56,12 +56,10 @@ set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_
 set_global_assignment -name EDA_GENERATE_FUNCTIONAL_NETLIST OFF -section_id eda_board_design_boundary_scan
 set_global_assignment -name VHDL_FILE seven_seg_decoder.vhd
 set_global_assignment -name VHDL_FILE WashingMachineController.vhd
-set_global_assignment -name VHDL_FILE Clk_Divider.vhd
-set_global_assignment -name VHDL_FILE showword.vhd
 set_global_assignment -name EDA_TEST_BENCH_ENABLE_STATUS TEST_BENCH_MODE -section_id eda_simulation
-set_global_assignment -name EDA_NATIVELINK_SIMULATION_TEST_BENCH testseg -section_id eda_simulation
-set_global_assignment -name EDA_TEST_BENCH_NAME testseg -section_id eda_simulation
-set_global_assignment -name EDA_DESIGN_INSTANCE_NAME NA -section_id testseg
-set_global_assignment -name EDA_TEST_BENCH_MODULE_NAME testseg -section_id testseg
+set_global_assignment -name EDA_NATIVELINK_SIMULATION_TEST_BENCH seven_seg_decoder_tb -section_id eda_simulation
+set_global_assignment -name EDA_TEST_BENCH_NAME seven_seg_decoder_tb -section_id eda_simulation
+set_global_assignment -name EDA_DESIGN_INSTANCE_NAME NA -section_id seven_seg_decoder_tb
+set_global_assignment -name EDA_TEST_BENCH_MODULE_NAME seven_seg_decoder_tb -section_id seven_seg_decoder_tb
 set_global_assignment -name VHDL_TEST_BENCH_FILE seven_seg_decoder_tb.vhd
-set_global_assignment -name EDA_TEST_BENCH_FILE seven_seg_decoder_tb.vhd -section_id testseg
+set_global_assignment -name EDA_TEST_BENCH_FILE seven_seg_decoder_tb.vhd -section_id seven_seg_decoder_tb

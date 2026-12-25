@@ -18,7 +18,7 @@ signal out_tb: std_logic_vector(6 downto 0);
 
 begin
 
-uut: seven_seg_decodertb port map(binary_in => in_tb, seg_out => out_tb);
+uut: seven_seg_decoder port map(binary_in => in_tb, seg_out => out_tb);
 
 tb : process
 constant period: time := 20 ns;

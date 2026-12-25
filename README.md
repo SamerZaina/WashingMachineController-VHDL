@@ -1,170 +1,64 @@
+# 🧺 Washing Machine Controller (VHDL)
 
----
+![Original block diagram](Images/FullView.png)
 
-# 🧺 Washing Machine Controller – VHDL FSM Project
-![Full System View](Images/FullView.png)
-## 📌 Project Overview
+*The diagram above shows the first version of the design.*
 
-This project implements a **Finite State Machine (FSM) based Washing Machine Controller** using **VHDL**.
+A washing machine controller written as an explicit finite state machine, with a multiplexed seven segment display.
 
-The system simulates a programmable washing machine that controls washing, rinsing, and spinning cycles. It was developed and tested using **Intel Quartus Prime** and hardware simulation tools.
+## States
 
-The design follows modular digital system principles and demonstrates synchronous FSM-based control logic.
+`S_IDLE` → `S_WASH` → `S_RINSE` → `S_SPIN` → `S_DONE` → `S_IDLE`
 
----
+* `start = 1` runs the selected program, `start = 0` pauses it.
+* After a program ends, lower `start` to return to idle.
+* `reset = 1` returns to idle from any state.
+* A program with no wash phase (drain) starts at rinse.
 
-## 🎯 Project Objectives
+## Programs
 
-* Design and implement a Finite State Machine (FSM) in VHDL
-* Model washing machine operational cycles
-* Implement modular hardware components
-* Display system states using a seven-segment display
-* Apply synchronous digital system design principles
+Durations are in time units (1 second by default).
 
----
+| Program | `userProg` | Wash | Rinse | Spin |
+| --- | --- | --- | --- | --- |
+| cotton | `10000` | 4 | 2 | 5 |
+| rapid | `01000` | 2 | 1 | 3 |
+| slow | `00100` | 1 | 1 | 2 |
+| drain | `00010` | 0 | 2 | 2 |
+| white | `00001` | 3 | 1 | 4 |
 
-## 🏗️ System Architecture
+## Outputs
 
-The project consists of multiple VHDL modules:
+* `state`: `00` wash, `10` rinse, `01` spin, `11` idle or done
+* `sevseg_data`: segments of the current character
+* `sevseg_driver`: enables one digit at a time
 
-### 1️⃣ WashingMachineController.vhd
+## Settings
 
-Main FSM controller:
+| Generic | Default | Meaning |
+| --- | --- | --- |
+| `UNIT_CYCLES` | 50000000 | clock cycles per time unit (1 s at 50 MHz) |
+| `SCAN_CYCLES` | 50000 | clock cycles per digit (1 ms at 50 MHz) |
+| `DIGIT_ACTIVE` | `'0'` | level that enables a digit, depends on the board |
 
-* Controls washing cycle states
-* Handles user program selection
-* Manages state transitions
+## Files
 
----
+* `WashingMachineController.vhd`: controller, one process per task
+* `seven_seg_decoder.vhd`: character code to segments
+* `WashingMachineController_tb.vhd`, `seven_seg_decoder_tb.vhd`: testbenches
 
-### 2️⃣ Clk_Divider.vhd
+## Simulate with GHDL
 
-Clock divider module:
-
-* Reduces system clock frequency
-* Generates slower clock signals for timing control
-
----
-
-### 3️⃣ seven_seg_decoder.vhd
-
-Seven-segment decoder:
-
-* Converts binary input into segment control signals
-* Displays numbers and characters
-
----
-
-### 4️⃣ seven_seg_decoder_tb.vhd
-
-Testbench module:
-
-* Verifies seven-segment decoder functionality
-* Used for simulation and validation
-
----
-
-### 5️⃣ showword.vhd
-
-Display control module:
-
-* Drives seven-segment display outputs
-* Manages displayed values based on FSM state
-
----
-
-## ⚙️ Inputs & Outputs
-
-### Inputs
-
-* `clk` – System clock
-* `reset` – System reset
-* `start` – Start washing cycle
-* `userProg` – 5-bit program selection input
-
-### Outputs
-
-* `sevseg_data` – Seven-segment display data
-* `sevseg_driver` – Display enable lines
-* `state` – Current FSM state
-
----
-
-## 🔄 FSM Operation
-
-The controller transitions between states such as:
-
-1. Idle
-2. Washing
-3. Rinsing
-4. Spinning
-
-State transitions depend on:
-
-* Start signal
-* Reset signal
-* Program selection
-* Cycle timing completion
-
-The FSM ensures proper sequential execution of washing machine stages.
-
----
-
-## 🛠️ Tools Used
-
-* VHDL
-* Intel Quartus Prime
-* ModelSim / NativeLink Simulation
-* Digital Logic Design Concepts
-
----
-
-## 📂 Project Structure
-
-```
-FinalProject/
-│
-├── Clk_Divider.vhd
-├── seven_seg_decoder.vhd
-├── seven_seg_decoder_tb.vhd
-├── showword.vhd
-├── WashingMachineController.vhd
-├── VHDL_FINALPROJECT.qpf
-├── VHDL_FINALPROJECT.qsf
-├── simulation/
-└── README.md
+```bash
+ghdl -a --std=08 seven_seg_decoder.vhd WashingMachineController.vhd WashingMachineController_tb.vhd
+ghdl -e --std=08 WashingMachineController_tb
+ghdl -r --std=08 WashingMachineController_tb
 ```
 
----
+## Status
 
-## ▶️ How to Run
+Tested in simulation only. It has not been compiled with Quartus or run on a board, and no pins are assigned yet.
 
-1. Open Intel Quartus Prime
-2. Open `VHDL_FINALPROJECT.qpf`
-3. Compile the project
-4. Run simulation using ModelSim or NativeLink
-5. Observe FSM transitions and seven-segment output
-
----
-
-## 📚 Academic Context
-
-This project was developed as part of a **Digital Systems / VHDL Design course**.
-
-It demonstrates:
-
-* FSM modeling
-* Modular VHDL design
-* Synchronous digital logic
-* Hardware abstraction
-* Simulation and verification techniques
-
----
-
-## 👨‍💻 Author
+## Author
 
 **Eng. Samer Alaa Abu Zaina**
-Embedded Systems & Digital Design
-
----
-
