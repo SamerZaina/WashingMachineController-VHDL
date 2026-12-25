@@ -1,0 +1,25 @@
+name: VHDL simulation
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ghdl:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install GHDL
+        run: sudo apt-get update && sudo apt-get install -y ghdl
+      - name: Analyze
+        run: ghdl -a --std=08 seven_seg_decoder.vhd WashingMachineController.vhd seven_seg_decoder_tb.vhd WashingMachineController_tb.vhd
+      - name: Decoder testbench
+        run: ghdl -e --std=08 seven_seg_decoder_tb && ghdl -r --std=08 seven_seg_decoder_tb --assert-level=error
+      - name: Controller testbench
+        run: |
+          ghdl -e --std=08 WashingMachineController_tb
+          ghdl -r --std=08 WashingMachineController_tb --assert-level=failure | tee sim.log
+          grep -q "ALL TESTS PASSED" sim.log
